@@ -1,0 +1,50 @@
+[
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/main.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/main.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/main.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/block.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/block.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/block.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/block.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/chunk.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/chunk.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/chunk.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/chunk.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/noise.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/noise.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/noise.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/noise.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/player.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/player.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/player.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/player.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/raycast.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/raycast.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/raycast.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/raycast.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/texture.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/texture.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/texture.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/texture.cpp.o"
+},
+{
+  "directory": "/home/dalton/Developement/benchmarks/mc-clone/build",
+  "command": "/usr/bin/c++  -I/home/dalton/Developement/benchmarks/mc-clone/src -O3 -DNDEBUG -std=gnu++17 -I/usr/include -o CMakeFiles/mc-clone.dir/src/world.cpp.o -c /home/dalton/Developement/benchmarks/mc-clone/src/world.cpp",
+  "file": "/home/dalton/Developement/benchmarks/mc-clone/src/world.cpp",
+  "output": "CMakeFiles/mc-clone.dir/src/world.cpp.o"
+}
+]
