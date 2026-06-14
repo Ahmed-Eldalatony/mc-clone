@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/dalton/Developement/benchmarks/mc-clone/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
