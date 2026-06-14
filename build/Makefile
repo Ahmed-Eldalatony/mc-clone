@@ -129,221 +129,197 @@ mc-clone/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/build
 .PHONY : mc-clone/fast
 
-src/block.o: src/block.c.o
+src/block.o: src/block.cpp.o
 .PHONY : src/block.o
 
 # target to build an object file
-src/block.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.c.o
-.PHONY : src/block.c.o
+src/block.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.cpp.o
+.PHONY : src/block.cpp.o
 
-src/block.i: src/block.c.i
+src/block.i: src/block.cpp.i
 .PHONY : src/block.i
 
 # target to preprocess a source file
-src/block.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.c.i
-.PHONY : src/block.c.i
+src/block.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.cpp.i
+.PHONY : src/block.cpp.i
 
-src/block.s: src/block.c.s
+src/block.s: src/block.cpp.s
 .PHONY : src/block.s
 
 # target to generate assembly for a file
-src/block.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.c.s
-.PHONY : src/block.c.s
+src/block.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/block.cpp.s
+.PHONY : src/block.cpp.s
 
-src/chunk.o: src/chunk.c.o
+src/chunk.o: src/chunk.cpp.o
 .PHONY : src/chunk.o
 
 # target to build an object file
-src/chunk.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.c.o
-.PHONY : src/chunk.c.o
+src/chunk.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.cpp.o
+.PHONY : src/chunk.cpp.o
 
-src/chunk.i: src/chunk.c.i
+src/chunk.i: src/chunk.cpp.i
 .PHONY : src/chunk.i
 
 # target to preprocess a source file
-src/chunk.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.c.i
-.PHONY : src/chunk.c.i
+src/chunk.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.cpp.i
+.PHONY : src/chunk.cpp.i
 
-src/chunk.s: src/chunk.c.s
+src/chunk.s: src/chunk.cpp.s
 .PHONY : src/chunk.s
 
 # target to generate assembly for a file
-src/chunk.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.c.s
-.PHONY : src/chunk.c.s
+src/chunk.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/chunk.cpp.s
+.PHONY : src/chunk.cpp.s
 
-src/main.o: src/main.c.o
+src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
 # target to build an object file
-src/main.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.c.o
-.PHONY : src/main.c.o
+src/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.cpp.o
+.PHONY : src/main.cpp.o
 
-src/main.i: src/main.c.i
+src/main.i: src/main.cpp.i
 .PHONY : src/main.i
 
 # target to preprocess a source file
-src/main.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.c.i
-.PHONY : src/main.c.i
+src/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.cpp.i
+.PHONY : src/main.cpp.i
 
-src/main.s: src/main.c.s
+src/main.s: src/main.cpp.s
 .PHONY : src/main.s
 
 # target to generate assembly for a file
-src/main.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.c.s
-.PHONY : src/main.c.s
+src/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/main.cpp.s
+.PHONY : src/main.cpp.s
 
-src/noise.o: src/noise.c.o
+src/noise.o: src/noise.cpp.o
 .PHONY : src/noise.o
 
 # target to build an object file
-src/noise.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.c.o
-.PHONY : src/noise.c.o
+src/noise.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.cpp.o
+.PHONY : src/noise.cpp.o
 
-src/noise.i: src/noise.c.i
+src/noise.i: src/noise.cpp.i
 .PHONY : src/noise.i
 
 # target to preprocess a source file
-src/noise.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.c.i
-.PHONY : src/noise.c.i
+src/noise.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.cpp.i
+.PHONY : src/noise.cpp.i
 
-src/noise.s: src/noise.c.s
+src/noise.s: src/noise.cpp.s
 .PHONY : src/noise.s
 
 # target to generate assembly for a file
-src/noise.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.c.s
-.PHONY : src/noise.c.s
+src/noise.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/noise.cpp.s
+.PHONY : src/noise.cpp.s
 
-src/player.o: src/player.c.o
+src/player.o: src/player.cpp.o
 .PHONY : src/player.o
 
 # target to build an object file
-src/player.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.c.o
-.PHONY : src/player.c.o
+src/player.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.cpp.o
+.PHONY : src/player.cpp.o
 
-src/player.i: src/player.c.i
+src/player.i: src/player.cpp.i
 .PHONY : src/player.i
 
 # target to preprocess a source file
-src/player.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.c.i
-.PHONY : src/player.c.i
+src/player.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.cpp.i
+.PHONY : src/player.cpp.i
 
-src/player.s: src/player.c.s
+src/player.s: src/player.cpp.s
 .PHONY : src/player.s
 
 # target to generate assembly for a file
-src/player.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.c.s
-.PHONY : src/player.c.s
+src/player.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/player.cpp.s
+.PHONY : src/player.cpp.s
 
-src/renderer.o: src/renderer.c.o
-.PHONY : src/renderer.o
-
-# target to build an object file
-src/renderer.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/renderer.c.o
-.PHONY : src/renderer.c.o
-
-src/renderer.i: src/renderer.c.i
-.PHONY : src/renderer.i
-
-# target to preprocess a source file
-src/renderer.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/renderer.c.i
-.PHONY : src/renderer.c.i
-
-src/renderer.s: src/renderer.c.s
-.PHONY : src/renderer.s
-
-# target to generate assembly for a file
-src/renderer.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/renderer.c.s
-.PHONY : src/renderer.c.s
-
-src/texture_atlas.o: src/texture_atlas.c.o
-.PHONY : src/texture_atlas.o
+src/raycast.o: src/raycast.cpp.o
+.PHONY : src/raycast.o
 
 # target to build an object file
-src/texture_atlas.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture_atlas.c.o
-.PHONY : src/texture_atlas.c.o
+src/raycast.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/raycast.cpp.o
+.PHONY : src/raycast.cpp.o
 
-src/texture_atlas.i: src/texture_atlas.c.i
-.PHONY : src/texture_atlas.i
+src/raycast.i: src/raycast.cpp.i
+.PHONY : src/raycast.i
 
 # target to preprocess a source file
-src/texture_atlas.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture_atlas.c.i
-.PHONY : src/texture_atlas.c.i
+src/raycast.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/raycast.cpp.i
+.PHONY : src/raycast.cpp.i
 
-src/texture_atlas.s: src/texture_atlas.c.s
-.PHONY : src/texture_atlas.s
+src/raycast.s: src/raycast.cpp.s
+.PHONY : src/raycast.s
 
 # target to generate assembly for a file
-src/texture_atlas.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture_atlas.c.s
-.PHONY : src/texture_atlas.c.s
+src/raycast.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/raycast.cpp.s
+.PHONY : src/raycast.cpp.s
 
-src/ui.o: src/ui.c.o
-.PHONY : src/ui.o
+src/texture.o: src/texture.cpp.o
+.PHONY : src/texture.o
 
 # target to build an object file
-src/ui.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/ui.c.o
-.PHONY : src/ui.c.o
+src/texture.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture.cpp.o
+.PHONY : src/texture.cpp.o
 
-src/ui.i: src/ui.c.i
-.PHONY : src/ui.i
+src/texture.i: src/texture.cpp.i
+.PHONY : src/texture.i
 
 # target to preprocess a source file
-src/ui.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/ui.c.i
-.PHONY : src/ui.c.i
+src/texture.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture.cpp.i
+.PHONY : src/texture.cpp.i
 
-src/ui.s: src/ui.c.s
-.PHONY : src/ui.s
+src/texture.s: src/texture.cpp.s
+.PHONY : src/texture.s
 
 # target to generate assembly for a file
-src/ui.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/ui.c.s
-.PHONY : src/ui.c.s
+src/texture.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/texture.cpp.s
+.PHONY : src/texture.cpp.s
 
-src/world.o: src/world.c.o
+src/world.o: src/world.cpp.o
 .PHONY : src/world.o
 
 # target to build an object file
-src/world.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.c.o
-.PHONY : src/world.c.o
+src/world.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.cpp.o
+.PHONY : src/world.cpp.o
 
-src/world.i: src/world.c.i
+src/world.i: src/world.cpp.i
 .PHONY : src/world.i
 
 # target to preprocess a source file
-src/world.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.c.i
-.PHONY : src/world.c.i
+src/world.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.cpp.i
+.PHONY : src/world.cpp.i
 
-src/world.s: src/world.c.s
+src/world.s: src/world.cpp.s
 .PHONY : src/world.s
 
 # target to generate assembly for a file
-src/world.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.c.s
-.PHONY : src/world.c.s
+src/world.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/src/world.cpp.s
+.PHONY : src/world.cpp.s
 
 # Help Target
 help:
@@ -369,15 +345,12 @@ help:
 	@echo "... src/player.o"
 	@echo "... src/player.i"
 	@echo "... src/player.s"
-	@echo "... src/renderer.o"
-	@echo "... src/renderer.i"
-	@echo "... src/renderer.s"
-	@echo "... src/texture_atlas.o"
-	@echo "... src/texture_atlas.i"
-	@echo "... src/texture_atlas.s"
-	@echo "... src/ui.o"
-	@echo "... src/ui.i"
-	@echo "... src/ui.s"
+	@echo "... src/raycast.o"
+	@echo "... src/raycast.i"
+	@echo "... src/raycast.s"
+	@echo "... src/texture.o"
+	@echo "... src/texture.i"
+	@echo "... src/texture.s"
 	@echo "... src/world.o"
 	@echo "... src/world.i"
 	@echo "... src/world.s"

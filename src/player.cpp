@@ -1,241 +1,158 @@
 #include "player.hpp"
+#include "world.hpp"
+#include "block.hpp"
 #include <cmath>
 
-Player::Player() : position{0, 80, 0}, velocity{0, 0, 0}, yaw(0), pitch(0), onGround(false), flying(false), noclip(false) {}
-
-void Player::update(float deltaTime, World& world) {
-    handleInput(deltaTime);
-    applyPhysics(deltaTime, world);
+Player::Player()
+    : position({0, 0, 0}), velocity({0, 0, 0}),
+      yaw(0), pitch(0), speed(5.0f), sensitivity(0.003f),
+      gravity(-25.0f), jumpForce(8.0f),
+      onGround(false), flying(false) {
 }
 
-void Player::updateCamera(Camera3D& camera) {
-    Vector3 eye = getEyePosition();
-    Vector3 dir = getDirection();
-    
-    camera.position = eye;
-    camera.target = Vector3{eye.x + dir.x, eye.y + dir.y, eye.z + dir.z};
-    camera.up = Vector3{0, 1, 0};
+Camera3D Player::getCamera() const {
+    Camera3D cam = {0};
+    cam.position = {position.x, position.y + 1.6f, position.z};
+    cam.target = {position.x + cosf(yaw) * cosf(pitch),
+                  position.y + 1.6f + sinf(pitch),
+                  position.z + sinf(yaw) * cosf(pitch)};
+    cam.up = {0, 1, 0};
+    cam.fovy = 75;
+    cam.projection = CAMERA_PERSPECTIVE;
+    return cam;
 }
 
-void Player::setPosition(float x, float y, float z) {
-    position = Vector3{x, y, z};
+void Player::getLookVector(Vector3& out) const {
+    out.x = cosf(yaw) * cosf(pitch);
+    out.y = sinf(pitch);
+    out.z = sinf(yaw) * cosf(pitch);
 }
 
-Vector3 Player::getEyePosition() const {
-    return Vector3{position.x, position.y + PLAYER_HEIGHT - 0.2f, position.z};
+bool Player::isBlocked(float x, float y, float z, World& world) {
+    int bx = (int)floorf(x);
+    int by = (int)floorf(y);
+    int bz = (int)floorf(z);
+    uint8_t block = world.getBlock(bx, by, bz);
+    if (block == 0) return false;
+    const auto& info = getBlockInfo((BlockType)block);
+    return info.solid;
 }
 
-Vector3 Player::getDirection() const {
-    float cy = std::cos(pitch);
-    float sy = std::sin(pitch);
-    float cx = std::cos(yaw);
-    float sx = std::sin(yaw);
-    
-    return Vector3{
-        cx * cy,
-        sy,
-        sx * cy
+void Player::collide(Vector3& pos, Vector3& vel, World& world, float dt) {
+    float rad = 0.3f;
+    float height = 1.8f;
+    float eyeHeight = 1.6f;
+
+    float hw = rad;
+    float hh = height;
+
+    auto collides = [&](float px, float py, float pz) -> bool {
+        for (float dy = 0; dy < hh; dy += 0.5f) {
+            if (isBlocked(px - hw, py + dy, pz - hw, world)) return true;
+            if (isBlocked(px + hw, py + dy, pz - hw, world)) return true;
+            if (isBlocked(px - hw, py + dy, pz + hw, world)) return true;
+            if (isBlocked(px + hw, py + dy, pz + hw, world)) return true;
+            if (isBlocked(px - hw, py + dy + 0.25f, pz - hw, world)) return true;
+            if (isBlocked(px + hw, py + dy + 0.25f, pz - hw, world)) return true;
+            if (isBlocked(px - hw, py + dy + 0.25f, pz + hw, world)) return true;
+            if (isBlocked(px + hw, py + dy + 0.25f, pz + hw, world)) return true;
+        }
+        return isBlocked(px - hw, py + hh, pz - hw, world) ||
+               isBlocked(px + hw, py + hh, pz - hw, world) ||
+               isBlocked(px - hw, py + hh, pz + hw, world) ||
+               isBlocked(px + hw, py + hh, pz + hw, world);
     };
+
+    float nx = pos.x + vel.x * dt;
+    if (!collides(nx, pos.y, pos.z)) {
+        pos.x = nx;
+    } else {
+        vel.x = 0;
+    }
+
+    float ny = pos.y + vel.y * dt;
+    if (!collides(pos.x, ny, pos.z)) {
+        pos.y = ny;
+        onGround = false;
+    } else {
+        if (vel.y < 0) onGround = true;
+        vel.y = 0;
+    }
+
+    float nz = pos.z + vel.z * dt;
+    if (!collides(pos.x, pos.y, nz)) {
+        pos.z = nz;
+    } else {
+        vel.z = 0;
+    }
+
+    if (pos.y < -10) {
+        position.y = 40;
+        position.x = 0;
+        position.z = 0;
+        vel = {0, 0, 0};
+    }
 }
 
-void Player::moveForward(float amount) {
-    float cx = std::cos(yaw);
-    float sx = std::sin(yaw);
-    position.x += cx * amount;
-    position.z += sx * amount;
-}
+void Player::update(float dt, World& world) {
+    Vector2 mouseDelta = GetMouseDelta();
+    yaw -= mouseDelta.x * sensitivity;
+    pitch -= mouseDelta.y * sensitivity;
+    if (pitch > PI / 2 - 0.01f) pitch = PI / 2 - 0.01f;
+    if (pitch < -PI / 2 + 0.01f) pitch = -PI / 2 + 0.01f;
 
-void Player::moveRight(float amount) {
-    float cx = std::cos(yaw + PI / 2.0f);
-    float sx = std::sin(yaw + PI / 2.0f);
-    position.x += cx * amount;
-    position.z += sx * amount;
-}
+    float forward = 0, strafe = 0;
+    if (IsKeyDown(KEY_W)) forward = 1;
+    if (IsKeyDown(KEY_S)) forward = -1;
+    if (IsKeyDown(KEY_A)) strafe = -1;
+    if (IsKeyDown(KEY_D)) strafe = 1;
 
-void Player::moveUp(float amount) {
-    position.y += amount;
-}
+    Vector3 fwd = {cosf(yaw), 0, sinf(yaw)};
+    Vector3 right = {cosf(yaw + PI/2), 0, sinf(yaw + PI/2)};
 
-void Player::jump() {
-    if (onGround && !flying) {
-        velocity.y = JUMP_FORCE;
+    if (IsKeyPressed(KEY_SPACE) && onGround) {
+        velocity.y = jumpForce;
         onGround = false;
     }
-}
+    if (IsKeyPressed(KEY_LEFT_SHIFT)) {
+        flying = !flying;
+    }
 
-void Player::toggleFlying() {
-    flying = !flying;
+    float spd = speed;
+    if (IsKeyDown(KEY_LEFT_CONTROL)) spd *= 2.0f;
+
     if (flying) {
-        velocity = Vector3{0, 0, 0};
-    }
-}
-
-void Player::toggleNoclip() {
-    noclip = !noclip;
-}
-
-void Player::handleInput(float deltaTime) {
-    float speed = flying ? FLY_SPEED : WALK_SPEED;
-    float moveSpeed = speed * deltaTime;
-    
-    if (IsKeyDown(KEY_W)) {
-        moveForward(moveSpeed);
-    }
-    if (IsKeyDown(KEY_S)) {
-        moveForward(-moveSpeed);
-    }
-    if (IsKeyDown(KEY_A)) {
-        moveRight(-moveSpeed);
-    }
-    if (IsKeyDown(KEY_D)) {
-        moveRight(moveSpeed);
-    }
-    
-    if (flying) {
-        if (IsKeyDown(KEY_SPACE)) {
-            moveUp(moveSpeed);
-        }
-        if (IsKeyDown(KEY_LEFT_SHIFT)) {
-            moveUp(-moveSpeed);
-        }
+        Vector3 up = {0, 1, 0};
+        velocity.x = (fwd.x * forward + right.x * strafe) * spd;
+        velocity.z = (fwd.z * forward + right.z * strafe) * spd;
+        if (IsKeyDown(KEY_SPACE)) velocity.y = spd;
+        else if (IsKeyDown(KEY_LEFT_SHIFT)) velocity.y = -spd;
+        else velocity.y = 0;
+        position.x += velocity.x * dt;
+        position.y += velocity.y * dt;
+        position.z += velocity.z * dt;
     } else {
-        if (IsKeyPressed(KEY_SPACE)) {
-            jump();
-        }
-    }
-    
-    // Mouse look
-    if (IsWindowFocused()) {
-        Vector2 mouseDelta = GetMouseDelta();
-        yaw -= mouseDelta.x * 0.003f;
-        pitch -= mouseDelta.y * 0.003f;
-        
-        // Clamp pitch
-        pitch = clamp(pitch, -PI / 2.0f + 0.01f, PI / 2.0f - 0.01f);
-        
-        // Normalize yaw
-        if (yaw > 2.0f * PI) yaw -= 2.0f * PI;
-        if (yaw < 0) yaw += 2.0f * PI;
-        
-        HideCursor();
-        DisableCursor();
+        velocity.x = (fwd.x * forward + right.x * strafe) * spd;
+        velocity.z = (fwd.z * forward + right.z * strafe) * spd;
+        velocity.y += gravity * dt;
+        collide(position, velocity, world, dt);
     }
 }
 
-void Player::applyPhysics(float deltaTime, World& world) {
-    if (noclip) return;
-    
-    if (!flying) {
-        // Apply gravity
-        velocity.y -= GRAVITY * deltaTime;
-        
-        // Apply drag
-        velocity.x *= 0.9f;
-        velocity.z *= 0.9f;
-    } else {
-        velocity = Vector3{0, 0, 0};
-    }
-    
-    // Apply velocity
-    Vector3 newPos = {
-        position.x + velocity.x * deltaTime,
-        position.y + velocity.y * deltaTime,
-        position.z + velocity.z * deltaTime
-    };
-    
-    // Collision detection
-    if (checkCollision(newPos, world)) {
-        resolveCollision(newPos, position, world);
-    }
-    
-    position = newPos;
-    
-    // Check if on ground
-    onGround = false;
-    Vector3 groundPos = {
-        position.x,
-        position.y - 0.01f,
-        position.z
-    };
-    if (checkCollision(groundPos, world)) {
-        onGround = true;
-        velocity.y = 0;
-    }
-    
-    // Terminal velocity
-    if (velocity.y < -50.0f) {
-        velocity.y = -50.0f;
-    }
-}
-
-bool Player::checkCollision(const Vector3& pos, World& world) const {
-    BoundingBox box = getBoundingBox(pos);
-    
-    int minX = static_cast<int>(std::floor(box.min.x));
-    int maxX = static_cast<int>(std::floor(box.max.x));
-    int minY = static_cast<int>(std::floor(box.min.y));
-    int maxY = static_cast<int>(std::floor(box.max.y));
-    int minZ = static_cast<int>(std::floor(box.min.z));
-    int maxZ = static_cast<int>(std::floor(box.max.z));
-    
-    for (int x = minX; x <= maxX; x++) {
-        for (int y = minY; y <= maxY; y++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                if (world.isBlockSolid(x, y, z)) {
-                    Vector3 blockMin = {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
-                    Vector3 blockMax = {static_cast<float>(x + 1), static_cast<float>(y + 1), static_cast<float>(z + 1)};
-                    
-                    if (box.min.x < blockMax.x && box.max.x > blockMin.x &&
-                        box.min.y < blockMax.y && box.max.y > blockMin.y &&
-                        box.min.z < blockMax.z && box.max.z > blockMin.z) {
-                        return true;
-                    }
+void Player::spawn(World& world) {
+    for (int x = -2; x <= 2; x++) {
+        for (int z = -2; z <= 2; z++) {
+            for (int y = 60; y > 0; y--) {
+                uint8_t block = world.getBlock(x, y, z);
+                if (block != 0 && getBlockInfo((BlockType)block).solid) {
+                    position = {(float)x, (float)y + 2, (float)z};
+                    velocity = {0, 0, 0};
+                    onGround = true;
+                    return;
                 }
             }
         }
     }
-    
-    return false;
-}
-
-void Player::resolveCollision(Vector3& newPos, const Vector3& oldPos, World& world) {
-    // Try X axis
-    Vector3 testPos = {newPos.x, oldPos.y, oldPos.z};
-    if (!checkCollision(testPos, world)) {
-        newPos.x = testPos.x;
-        newPos.y = testPos.y;
-        newPos.z = testPos.z;
-        velocity.x = 0;
-    }
-    
-    // Try Y axis
-    testPos = {newPos.x, newPos.y, oldPos.z};
-    if (!checkCollision(testPos, world)) {
-        newPos.y = testPos.y;
-        newPos.z = testPos.z;
-        velocity.y = 0;
-    } else {
-        velocity.y = 0;
-    }
-    
-    // Try Z axis
-    testPos = {newPos.x, newPos.y, newPos.z};
-    if (!checkCollision(testPos, world)) {
-        newPos.z = testPos.z;
-        velocity.z = 0;
-    }
-    
-    // If still colliding, go back to old position
-    if (checkCollision(newPos, world)) {
-        newPos = oldPos;
-        velocity = Vector3{0, 0, 0};
-    }
-}
-
-BoundingBox Player::getBoundingBox(const Vector3& pos) const {
-    float halfWidth = PLAYER_WIDTH / 2.0f;
-    return BoundingBox{
-        Vector3{pos.x - halfWidth, pos.y, pos.z - halfWidth},
-        Vector3{pos.x + halfWidth, pos.y + PLAYER_HEIGHT, pos.z + halfWidth}
-    };
+    position = {0, 40, 0};
+    velocity = {0, 0, 0};
 }

@@ -1,8 +1,7 @@
 #pragma once
-
-#include "utils.hpp"
-#include "world.hpp"
 #include <raylib.h>
+
+class World;
 
 class Player {
 public:
@@ -10,32 +9,21 @@ public:
     Vector3 velocity;
     float yaw;
     float pitch;
+    float speed;
+    float sensitivity;
+    float gravity;
+    float jumpForce;
     bool onGround;
     bool flying;
-    bool noclip;
-    
-    Player();
-    
-    void update(float deltaTime, World& world);
-    void updateCamera(Camera3D& camera);
-    
-    void setPosition(float x, float y, float z);
-    Vector3 getEyePosition() const;
-    Vector3 getDirection() const;
-    
-    void moveForward(float amount);
-    void moveRight(float amount);
-    void moveUp(float amount);
-    void jump();
-    void toggleFlying();
-    void toggleNoclip();
-    
-private:
-    void handleInput(float deltaTime);
-    void applyPhysics(float deltaTime, World& world);
-    bool checkCollision(const Vector3& pos, World& world) const;
-    void resolveCollision(Vector3& newPos, const Vector3& oldPos, World& world);
-    
-    BoundingBox getBoundingBox(const Vector3& pos) const;
-};
 
+    Player();
+
+    void update(float dt, World& world);
+    void getLookVector(Vector3& out) const;
+    Camera3D getCamera() const;
+    void spawn(World& world);
+
+private:
+    bool isBlocked(float x, float y, float z, World& world);
+    void collide(Vector3& pos, Vector3& vel, World& world, float dt);
+};

@@ -1,242 +1,173 @@
 #include "chunk.hpp"
+#include "block.hpp"
 #include <cstring>
+#include <cmath>
 
-static void addFace(std::vector<Vector3>& vertices, std::vector<Vector3>& normals, 
-                    std::vector<Vector2>& texcoords, std::vector<Color>& colors,
-                    std::vector<unsigned short>& indices, const Vector3& pos, BlockFace face, int texIndex);
-
-Chunk::Chunk(int cx, int cz) : position{cx, cz}, loaded(false), modified(false) {
-    blocks.resize(CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE, Block(BLOCK_AIR));
-    mesh = std::make_unique<ChunkMesh>();
+Chunk::Chunk(int cx, int cz)
+    : chunkX(cx), chunkZ(cz), dirty(true), generated(false), meshed(false), uploaded(false) {
+    memset(blocks, 0, CHUNK_VOLUME);
+    mesh = {0};
+    model = {0};
 }
 
 Chunk::~Chunk() {
-    unloadMesh();
-}
-
-Block* Chunk::getBlock(int x, int y, int z) {
-    if (!isInChunk(x, y, z)) return nullptr;
-    return &blocks[blockInChunkToIndex(x, y, z)];
-}
-
-const Block* Chunk::getBlock(int x, int y, int z) const {
-    if (!isInChunk(x, y, z)) return nullptr;
-    return &blocks[blockInChunkToIndex(x, y, z)];
-}
-
-void Chunk::setBlock(int x, int y, int z, BlockType type) {
-    if (!isInChunk(x, y, z)) return;
-    blocks[blockInChunkToIndex(x, y, z)] = Block(type);
-    modified = true;
-    markDirty();
-}
-
-void Chunk::markDirty() {
-    if (mesh) {
-        mesh->dirty = true;
+    if (uploaded) {
+        UnloadModel(model);
     }
 }
 
-void Chunk::unloadMesh() {
-    if (mesh && mesh->generated) {
-        UnloadMesh(mesh->mesh);
-        mesh->generated = false;
+int Chunk::getIndex(int x, int y, int z) const {
+    return y * CHUNK_SIZE_X * CHUNK_SIZE_Z + z * CHUNK_SIZE_X + x;
+}
+
+bool Chunk::inBounds(int x, int y, int z) const {
+    return x >= 0 && x < CHUNK_SIZE_X &&
+           y >= 0 && y < CHUNK_SIZE_Y &&
+           z >= 0 && z < CHUNK_SIZE_Z;
+}
+
+uint8_t Chunk::getBlock(int x, int y, int z) const {
+    if (!inBounds(x, y, z)) return 0;
+    return blocks[getIndex(x, y, z)];
+}
+
+void Chunk::setBlock(int x, int y, int z, uint8_t type) {
+    if (!inBounds(x, y, z)) return;
+    blocks[getIndex(x, y, z)] = type;
+    dirty = true;
+}
+
+void Chunk::emitFace(FaceDir dir, float x, float y, float z, int texIndex, int face) {
+    static const float verts[6][4][3] = {
+        {{1,0,1},{1,0,0},{1,1,0},{1,1,1}},
+        {{0,0,0},{0,0,1},{0,1,1},{0,1,0}},
+        {{0,1,0},{0,1,1},{1,1,1},{1,1,0}},
+        {{0,0,1},{0,0,0},{1,0,0},{1,0,1}},
+        {{0,0,1},{1,0,1},{1,1,1},{0,1,1}},
+        {{1,0,0},{0,0,0},{0,1,0},{1,1,0}}
+    };
+    static const float uvs[4][2] = {{0,0},{1,0},{1,1},{0,1}};
+
+    float tileInv = 1.0f / 8.0f;
+    float tu = (texIndex % 8) * tileInv;
+    float tv = (texIndex / 8) * tileInv;
+
+    unsigned short base = (unsigned short)vertices.size();
+
+    for (int v = 0; v < 4; v++) {
+        ChunkVertex cv;
+        cv.position = {x + verts[dir][v][0], y + verts[dir][v][1], z + verts[dir][v][2]};
+        cv.texcoord = {tu + uvs[v][0] * tileInv, tv + uvs[v][1] * tileInv};
+        cv.r = 255; cv.g = 255; cv.b = 255; cv.a = 255;
+        cv.face = face;
+        vertices.push_back(cv);
     }
+
+    unsigned short idx[6] = {(unsigned short)base, (unsigned short)(base+1), (unsigned short)(base+2), (unsigned short)base, (unsigned short)(base+2), (unsigned short)(base+3)};
+    indices.insert(indices.end(), idx, idx + 6);
 }
 
-int Chunk::getHeightAt(int x, int z) const {
-    for (int y = CHUNK_HEIGHT - 1; y >= 0; y--) {
-        const Block* b = getBlock(x, y, z);
-        if (b && !b->isAir()) {
-            return y;
-        }
-    }
-    return 0;
+bool Chunk::shouldRenderFace(int x, int y, int z,
+                            const std::function<uint8_t(int,int,int,int,int)>& getNeighbor) {
+    uint8_t neighbor = getNeighbor(chunkX, chunkZ, x, y, z);
+    if (neighbor == 0) return true;
+    const auto& info = getBlockInfo((BlockType)neighbor);
+    return info.transparent;
 }
 
-bool Chunk::isBlockSolid(int x, int y, int z) const {
-    const Block* b = getBlock(x, y, z);
-    return b && b->isSolid();
-}
+void Chunk::buildMesh(const std::function<uint8_t(int,int,int,int,int)>& getNeighbor) {
+    if (!dirty) return;
+    vertices.clear();
+    indices.clear();
 
-bool Chunk::isBlockOpaque(int x, int y, int z) const {
-    const Block* b = getBlock(x, y, z);
-    return b && b->isOpaque();
-}
+    const static FaceDir faces[6] = {FACE_POS_X, FACE_NEG_X, FACE_POS_Y, FACE_NEG_Y, FACE_POS_Z, FACE_NEG_Z};
+    const static int fx[6] = {1, -1, 0, 0, 0, 0};
+    const static int fy[6] = {0, 0, 1, -1, 0, 0};
+    const static int fz[6] = {0, 0, 0, 0, 1, -1};
 
-bool Chunk::isBlockAir(int x, int y, int z) const {
-    const Block* b = getBlock(x, y, z);
-    return !b || b->isAir();
-}
+    for (int y = 0; y < CHUNK_SIZE_Y; y++) {
+        for (int z = 0; z < CHUNK_SIZE_Z; z++) {
+            for (int x = 0; x < CHUNK_SIZE_X; x++) {
+                uint8_t block = getBlock(x, y, z);
+                if (block == 0) continue;
+                const auto& info = getBlockInfo((BlockType)block);
+                if (!info.solid && !info.transparent) continue;
 
-void Chunk::buildMesh() {
-    if (!mesh || !mesh->dirty) return;
-    
-    if (mesh->generated) {
-        UnloadMesh(mesh->mesh);
-        mesh->generated = false;
-    }
-    
-    std::vector<Vector3> vertices;
-    std::vector<Vector3> normals;
-    std::vector<Vector2> texcoords;
-    std::vector<Color> colors;
-    std::vector<unsigned short> indices;
-    
-    vertices.reserve(65536);
-    normals.reserve(65536);
-    texcoords.reserve(65536);
-    colors.reserve(65536);
-    indices.reserve(65536);
-    
-    for (int x = 0; x < CHUNK_SIZE; x++) {
-        for (int y = 0; y < CHUNK_HEIGHT; y++) {
-            for (int z = 0; z < CHUNK_SIZE; z++) {
-                const Block* block = getBlock(x, y, z);
-                if (!block || block->isAir()) continue;
-                
-                Vector3 pos = {
-                    static_cast<float>(x),
-                    static_cast<float>(y),
-                    static_cast<float>(z)
-                };
-                
-                // Check each face
-                // TOP
-                const Block* top = getBlock(x, y + 1, z);
-                if (!top || !top->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_TOP, block->getTextureIndex(FACE_TOP));
-                }
-                // BOTTOM
-                const Block* bottom = getBlock(x, y - 1, z);
-                if (!bottom || !bottom->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_BOTTOM, block->getTextureIndex(FACE_BOTTOM));
-                }
-                // LEFT
-                const Block* left = getBlock(x - 1, y, z);
-                if (!left || !left->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_LEFT, block->getTextureIndex(FACE_LEFT));
-                }
-                // RIGHT
-                const Block* right = getBlock(x + 1, y, z);
-                if (!right || !right->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_RIGHT, block->getTextureIndex(FACE_RIGHT));
-                }
-                // FRONT
-                const Block* front = getBlock(x, y, z - 1);
-                if (!front || !front->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_FRONT, block->getTextureIndex(FACE_FRONT));
-                }
-                // BACK
-                const Block* back = getBlock(x, y, z + 1);
-                if (!back || !back->isOpaque()) {
-                    addFace(vertices, normals, texcoords, colors, indices, pos, FACE_BACK, block->getTextureIndex(FACE_BACK));
+                int faceOrder[6] = {0,1,2,3,4,5};
+                for (int f = 0; f < 6; f++) {
+                    int nx = x + fx[f];
+                    int ny = y + fy[f];
+                    int nz = z + fz[f];
+                    if (shouldRenderFace(nx, ny, nz, getNeighbor)) {
+                        int texIdx;
+                        switch (faces[f]) {
+                            case FACE_POS_Y: texIdx = info.faces.top; break;
+                            case FACE_NEG_Y: texIdx = info.faces.bottom; break;
+                            case FACE_POS_X: texIdx = info.faces.right; break;
+                            case FACE_NEG_X: texIdx = info.faces.left; break;
+                            case FACE_POS_Z: texIdx = info.faces.front; break;
+                            case FACE_NEG_Z: texIdx = info.faces.back; break;
+                            default: texIdx = 0;
+                        }
+                        emitFace(faces[f], (float)x, (float)y, (float)z, texIdx, faces[f]);
+                    }
                 }
             }
         }
     }
-    
-    if (vertices.empty()) {
-        mesh->dirty = false;
-        return;
-    }
-    
-    mesh->mesh = Mesh{};
-    mesh->mesh.vertexCount = vertices.size();
-    mesh->mesh.triangleCount = indices.size() / 3;
-    
-    mesh->mesh.vertices = (float*)MemAlloc(vertices.size() * 3 * sizeof(float));
-    mesh->mesh.normals = (float*)MemAlloc(normals.size() * 3 * sizeof(float));
-    mesh->mesh.texcoords = (float*)MemAlloc(texcoords.size() * 2 * sizeof(float));
-    mesh->mesh.colors = (unsigned char*)MemAlloc(colors.size() * 4 * sizeof(unsigned char));
-    mesh->mesh.indices = (unsigned short*)MemAlloc(indices.size() * sizeof(unsigned short));
-    
-    memcpy(mesh->mesh.vertices, vertices.data(), vertices.size() * 3 * sizeof(float));
-    memcpy(mesh->mesh.normals, normals.data(), normals.size() * 3 * sizeof(float));
-    memcpy(mesh->mesh.texcoords, texcoords.data(), texcoords.size() * 2 * sizeof(float));
-    memcpy(mesh->mesh.colors, colors.data(), colors.size() * 4 * sizeof(unsigned char));
-    memcpy(mesh->mesh.indices, indices.data(), indices.size() * sizeof(unsigned short));
-    
-    UploadMesh(&mesh->mesh, false);
-    mesh->generated = true;
-    mesh->dirty = false;
+
+    dirty = false;
+    meshed = true;
 }
 
-static void addFace(std::vector<Vector3>& vertices, std::vector<Vector3>& normals, 
-                    std::vector<Vector2>& texcoords, std::vector<Color>& colors,
-                    std::vector<unsigned short>& indices, const Vector3& pos, BlockFace face, int texIndex) {
-    
-    int texPerRow = 16; // 256 / 16 = 16
-    float u1 = static_cast<float>(texIndex % texPerRow) / texPerRow;
-    float v1 = static_cast<float>(texIndex / texPerRow) / texPerRow;
-    float u2 = u1 + 1.0f / texPerRow;
-    float v2 = v1 + 1.0f / texPerRow;
-    
-    unsigned short baseIndex = vertices.size();
-    
-    Vector3 v[4];
-    Vector3 n;
-    
-    switch (face) {
-        case FACE_TOP:
-            v[0] = {pos.x, pos.y + 1, pos.z};
-            v[1] = {pos.x, pos.y + 1, pos.z + 1};
-            v[2] = {pos.x + 1, pos.y + 1, pos.z + 1};
-            v[3] = {pos.x + 1, pos.y + 1, pos.z};
-            n = {0, 1, 0};
-            break;
-        case FACE_BOTTOM:
-            v[0] = {pos.x, pos.y, pos.z};
-            v[1] = {pos.x + 1, pos.y, pos.z};
-            v[2] = {pos.x + 1, pos.y, pos.z + 1};
-            v[3] = {pos.x, pos.y, pos.z + 1};
-            n = {0, -1, 0};
-            break;
-        case FACE_LEFT:
-            v[0] = {pos.x, pos.y, pos.z};
-            v[1] = {pos.x, pos.y, pos.z + 1};
-            v[2] = {pos.x, pos.y + 1, pos.z + 1};
-            v[3] = {pos.x, pos.y + 1, pos.z};
-            n = {-1, 0, 0};
-            break;
-        case FACE_RIGHT:
-            v[0] = {pos.x + 1, pos.y, pos.z};
-            v[1] = {pos.x + 1, pos.y + 1, pos.z};
-            v[2] = {pos.x + 1, pos.y + 1, pos.z + 1};
-            v[3] = {pos.x + 1, pos.y, pos.z + 1};
-            n = {1, 0, 0};
-            break;
-        case FACE_FRONT:
-            v[0] = {pos.x, pos.y, pos.z};
-            v[1] = {pos.x, pos.y + 1, pos.z};
-            v[2] = {pos.x + 1, pos.y + 1, pos.z};
-            v[3] = {pos.x + 1, pos.y, pos.z};
-            n = {0, 0, -1};
-            break;
-        case FACE_BACK:
-            v[0] = {pos.x, pos.y, pos.z + 1};
-            v[1] = {pos.x + 1, pos.y, pos.z + 1};
-            v[2] = {pos.x + 1, pos.y + 1, pos.z + 1};
-            v[3] = {pos.x, pos.y + 1, pos.z + 1};
-            n = {0, 0, 1};
-            break;
+void Chunk::uploadMesh(unsigned int atlasTexId) {
+    if (!meshed || vertices.empty()) {
+        if (uploaded) {
+            UnloadModel(model);
+            uploaded = false;
+        }
+        return;
     }
-    
-    for (int i = 0; i < 4; i++) {
-        vertices.push_back(v[i]);
-        normals.push_back(n);
-        colors.push_back(WHITE);
+
+    if (uploaded) {
+        UnloadModel(model);
+        uploaded = false;
     }
-    
-    texcoords.push_back({u1, v1});
-    texcoords.push_back({u1, v2});
-    texcoords.push_back({u2, v2});
-    texcoords.push_back({u2, v1});
-    
-    indices.push_back(baseIndex);
-    indices.push_back(baseIndex + 1);
-    indices.push_back(baseIndex + 2);
-    indices.push_back(baseIndex);
-    indices.push_back(baseIndex + 2);
-    indices.push_back(baseIndex + 3);
+
+    mesh.vertexCount = (int)vertices.size();
+    mesh.triangleCount = (int)indices.size() / 3;
+
+    mesh.vertices = (float*)RL_MALLOC(mesh.vertexCount * 3 * sizeof(float));
+    mesh.texcoords = (float*)RL_MALLOC(mesh.vertexCount * 2 * sizeof(float));
+    mesh.colors = (unsigned char*)RL_MALLOC(mesh.vertexCount * 4 * sizeof(unsigned char));
+    mesh.indices = (unsigned short*)RL_MALLOC(indices.size() * sizeof(unsigned short));
+
+    for (int i = 0; i < mesh.vertexCount; i++) {
+        mesh.vertices[i*3+0] = vertices[i].position.x;
+        mesh.vertices[i*3+1] = vertices[i].position.y;
+        mesh.vertices[i*3+2] = vertices[i].position.z;
+        mesh.texcoords[i*2+0] = vertices[i].texcoord.x;
+        mesh.texcoords[i*2+1] = 1.0f - vertices[i].texcoord.y;
+        mesh.colors[i*4+0] = vertices[i].r;
+        mesh.colors[i*4+1] = vertices[i].g;
+        mesh.colors[i*4+2] = vertices[i].b;
+        mesh.colors[i*4+3] = vertices[i].a;
+    }
+
+    for (int i = 0; i < (int)indices.size(); i++) {
+        mesh.indices[i] = indices[i];
+    }
+
+    UploadMesh(&mesh, false);
+    model = LoadModelFromMesh(mesh);
+    Texture2D atlasTex;
+    atlasTex.id = atlasTexId;
+    model.materials[0].maps[MATERIAL_MAP_ALBEDO].texture = atlasTex;
+    uploaded = true;
+}
+
+void Chunk::draw() const {
+    if (uploaded) {
+        DrawModel(model, {0,0,0}, 1.0f, WHITE);
+    }
 }

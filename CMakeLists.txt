@@ -1,30 +1,22 @@
-cmake_minimum_required(VERSION 3.20)
-project(mc-clone C)
+cmake_minimum_required(VERSION 3.16)
+project(mc-clone VERSION 1.0.0 LANGUAGES CXX)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Find raylib
 find_package(raylib REQUIRED)
 
-# Source files
-set(SOURCES
-    src/main.c
-    src/block.c
-    src/noise.c
-    src/chunk.c
-    src/world.c
-    src/player.c
-    src/renderer.c
-    src/ui.c
-    src/texture_atlas.c
+add_executable(mc-clone
+    src/main.cpp
+    src/block.cpp
+    src/noise.cpp
+    src/chunk.cpp
+    src/world.cpp
+    src/player.cpp
+    src/raycast.cpp
+    src/texture.cpp
 )
 
-# Create executable
-add_executable(mc-clone ${SOURCES})
-
-# Link libraries
-target_link_libraries(mc-clone raylib)
-
-# Copy assets
-file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
+target_link_libraries(mc-clone PRIVATE raylib)
+target_include_directories(mc-clone PRIVATE src)
