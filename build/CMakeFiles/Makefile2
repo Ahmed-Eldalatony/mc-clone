@@ -63,11 +63,11 @@ CMAKE_BINARY_DIR = /home/dalton/Developement/benchmarks/mc-clone/build
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
-all: CMakeFiles/mc_clone.dir/all
+all: CMakeFiles/mc-clone.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
-codegen: CMakeFiles/mc_clone.dir/codegen
+codegen: CMakeFiles/mc-clone.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -75,40 +75,40 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
-clean: CMakeFiles/mc_clone.dir/clean
+clean: CMakeFiles/mc-clone.dir/clean
 .PHONY : clean
 
 #=============================================================================
-# Target rules for target CMakeFiles/mc_clone.dir
+# Target rules for target CMakeFiles/mc-clone.dir
 
 # All Build rule for target.
-CMakeFiles/mc_clone.dir/all:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc_clone.dir/build.make CMakeFiles/mc_clone.dir/depend
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc_clone.dir/build.make CMakeFiles/mc_clone.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11 "Built target mc_clone"
-.PHONY : CMakeFiles/mc_clone.dir/all
+CMakeFiles/mc-clone.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10 "Built target mc-clone"
+.PHONY : CMakeFiles/mc-clone.dir/all
 
 # Build rule for subdir invocation for target.
-CMakeFiles/mc_clone.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles 11
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mc_clone.dir/all
+CMakeFiles/mc-clone.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles 10
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mc-clone.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles 0
-.PHONY : CMakeFiles/mc_clone.dir/rule
+.PHONY : CMakeFiles/mc-clone.dir/rule
 
 # Convenience name for target.
-mc_clone: CMakeFiles/mc_clone.dir/rule
-.PHONY : mc_clone
+mc-clone: CMakeFiles/mc-clone.dir/rule
+.PHONY : mc-clone
 
 # codegen rule for target.
-CMakeFiles/mc_clone.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc_clone.dir/build.make CMakeFiles/mc_clone.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11 "Finished codegen for target mc_clone"
-.PHONY : CMakeFiles/mc_clone.dir/codegen
+CMakeFiles/mc-clone.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/dalton/Developement/benchmarks/mc-clone/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10 "Finished codegen for target mc-clone"
+.PHONY : CMakeFiles/mc-clone.dir/codegen
 
 # clean rule for target.
-CMakeFiles/mc_clone.dir/clean:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc_clone.dir/build.make CMakeFiles/mc_clone.dir/clean
-.PHONY : CMakeFiles/mc_clone.dir/clean
+CMakeFiles/mc-clone.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mc-clone.dir/build.make CMakeFiles/mc-clone.dir/clean
+.PHONY : CMakeFiles/mc-clone.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

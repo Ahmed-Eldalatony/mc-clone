@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+*.o
+*.d
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+mc-clone
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

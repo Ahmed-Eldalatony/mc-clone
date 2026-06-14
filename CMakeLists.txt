@@ -1,32 +1,30 @@
-cmake_minimum_required(VERSION 3.16)
-project(MinecraftClone VERSION 1.0.0 LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.20)
+project(mc-clone C)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 
+# Find raylib
 find_package(raylib REQUIRED)
 
-add_executable(mc_clone
-    src/main.cpp
-    src/block.cpp
-    src/chunk.cpp
-    src/world.cpp
-    src/player.cpp
-    src/generator.cpp
-    src/renderer.cpp
-    src/game.cpp
-    src/texture_atlas.cpp
-    src/utils.cpp
+# Source files
+set(SOURCES
+    src/main.c
+    src/block.c
+    src/noise.c
+    src/chunk.c
+    src/world.c
+    src/player.c
+    src/renderer.c
+    src/ui.c
+    src/texture_atlas.c
 )
 
-target_link_libraries(mc_clone PRIVATE raylib)
+# Create executable
+add_executable(mc-clone ${SOURCES})
 
-if(APPLE)
-    target_link_libraries(mc_clone PRIVATE "-framework IOKit" "-framework Cocoa" "-framework OpenGL")
-endif()
+# Link libraries
+target_link_libraries(mc-clone raylib)
 
-set_target_properties(mc_clone PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
-)
-
-file(COPY assets DESTINATION ${CMAKE_BINARY_DIR}/bin)
+# Copy assets
+file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
